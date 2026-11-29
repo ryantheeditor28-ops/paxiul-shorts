@@ -38,7 +38,7 @@ def run(cmd, env=None, check=True, timeout=None):
     e.update(env or {})
     r = subprocess.run(cmd, cwd=ROOT, env=e, timeout=timeout)
     if check and r.returncode != 0:
-        raise SystemExit(f"step failed ({r.returncode}): {' '.join(str(c) for c in cmd)}")
+        raise RuntimeError(f"step failed ({r.returncode}): {' '.join(str(c) for c in cmd)}")
     return r
 
 
@@ -81,6 +81,41 @@ def probe_duration(path):
 
 
 def main():
+    """failure wrapper: record a failed build attempt on the story, then re-raise so
+    GitHub marks the run red. Stories with >=2 failed attempts are retired by
+    fetch_reddit so one bad story can never block the daily queue."""
+    try:
+        return _body()
+    except SystemExit:
+        raise                                    # deliberate exits (no story id yet)
+    except Exception as exc:                     # real build/publish failure
+        _record_failure(exc)
+        raise
+
+
+def _record_failure(exc):
+    if DRY_RUN:
+        return
+    src_file = WORK / "story_source.json"
+    if not src_file.exists():
+        return
+    try:
+        source = json.loads(src_file.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        return
+    st = state()
+    rec = st.setdefault("failed", {}).get(source["id"], {"attempts": 0})
+    rec["attempts"] = rec.get("attempts", 0) + 1
+    rec["last_error"] = f"{type(exc).__name__}: {str(exc)[:240]}"
+    rec["title"] = source.get("title", "")
+    rec["date"] = datetime.datetime.now(ZoneInfo(TZ_NAME)).date().isoformat()
+    st["failed"][source["id"]] = rec
+    save_state(st)
+    log(f"recorded failed attempt #{rec['attempts']} for [{source['id']}] "
+        f"({rec['last_error'][:80]})")
+
+
+def _body():
     if not slot_ok():
         return 0
     st = state()

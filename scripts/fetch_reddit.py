@@ -188,7 +188,8 @@ def main():
     os.makedirs(DATA, exist_ok=True)
     st = state()
     seen = set(st["posted"].keys())
-    print(f"state: {len(seen)} stories already used")
+    retired = {k for k, v in st.get("failed", {}).items() if v.get("attempts", 0) >= 2}
+    print(f"state: {len(seen)} stories posted, {len(retired)} retired after repeated failures")
 
     token = bearer_token()
     picked = None
@@ -208,7 +209,7 @@ def main():
                     candidates.append(post)
     for post in candidates:
         pid = post.get("id")
-        if not pid or pid in seen:
+        if not pid or pid in seen or pid in retired:
             continue
         why = qualifying(post)
         if why:
