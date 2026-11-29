@@ -1,0 +1,204 @@
+# Daily build orchestrator: fetch a Reddit story -> voice -> captions -> clauses ->
+# director -> music/sfx/mix -> render -> encode -> (post to FB/IG/YT).
+# Runs identically locally and on GitHub Actions. Every step is idempotent-safe:
+#   - the America/New_York slot check (TZ_CHECK=1) skips runs outside the 12:00 slot
+#   - state.json's "posted today" guard prevents double posts
+#   - DRY_RUN=1 builds everything but never posts
+import datetime
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+from zoneinfo import ZoneInfo
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+WORK = ROOT / "work"
+OUT = ROOT / "out"
+DATA = ROOT / "data"
+FPS = 30
+
+DRY_RUN = os.environ.get("DRY_RUN") == "1"
+TZ_CHECK = os.environ.get("TZ_CHECK") == "1"
+SKIP_FETCH = os.environ.get("SKIP_FETCH") == "1"
+SLOT_HOUR = int(os.environ.get("SLOT_HOUR", "12"))
+TZ_NAME = os.environ.get("TZ_NAME", "America/New_York")
+
+
+def log(*a):
+    print(f"[{time.strftime('%H:%M:%S')}]", *a, flush=True)
+
+
+def run(cmd, env=None, check=True, timeout=None):
+    e = dict(os.environ)
+    e.update(env or {})
+    r = subprocess.run(cmd, cwd=ROOT, env=e, timeout=timeout)
+    if check and r.returncode != 0:
+        raise SystemExit(f"step failed ({r.returncode}): {' '.join(str(c) for c in cmd)}")
+    return r
+
+
+def summary(text):
+    p = os.environ.get("GITHUB_STEP_SUMMARY")
+    if p:
+        with open(p, "a", encoding="utf-8") as fh:
+            fh.write(text + "\n")
+
+
+def state():
+    DATA.mkdir(exist_ok=True)
+    f = DATA / "state.json"
+    if f.exists():
+        return json.loads(f.read_text(encoding="utf-8"))
+    return {"posted": {}}
+
+
+def save_state(st):
+    (DATA / "state.json").write_text(json.dumps(st, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def slot_ok():
+    """12:00 America/New_York, guarded against GitHub cron drift (runs at 16:00+17:00 UTC)"""
+    if not TZ_CHECK:
+        return True
+    now = datetime.datetime.now(ZoneInfo(TZ_NAME))
+    if now.hour == SLOT_HOUR:
+        return True
+    log(f"slot check: {now.isoformat()} is outside the {SLOT_HOUR:02d}:00 {TZ_NAME} slot -> skip")
+    return False
+
+
+def probe_duration(path):
+    r = subprocess.run(
+        ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of",
+         "default=noprint_wrappers=1:nokey=1", str(path)],
+        capture_output=True, text=True, check=True)
+    return float(r.stdout.strip())
+
+
+def main():
+    if not slot_ok():
+        return 0
+    st = state()
+    today = datetime.datetime.now(ZoneInfo(TZ_NAME)).date().isoformat()
+    if any(v.get("date") == today for v in st["posted"].values()):
+        log("a story is already posted today -> nothing to do")
+        return 0
+
+    WORK.mkdir(exist_ok=True)
+    OUT.mkdir(exist_ok=True)
+
+    # ---- 1. fetch the next story (or reuse an existing one when SKIP_FETCH)
+    if SKIP_FETCH:
+        if not (WORK / "story_source.json").exists():
+            raise SystemExit("SKIP_FETCH=1 but work/story_source.json is missing")
+        log("fetch: skipped (using the staged story)")
+    else:
+        env = {"SUBREDDIT": os.environ.get("SUBREDDIT", "AmazingStories")}
+        if os.environ.get("FORCE_ID"):
+            env["FORCE_ID"] = os.environ["FORCE_ID"]
+        log("fetch: picking the next story from reddit ...")
+        r = run([sys.executable, "scripts/fetch_reddit.py"], env=env, check=False)
+        if r.returncode != 0:
+            fallback = ROOT / "stories" / "fallback"
+            if (fallback / "story_source.json").exists():
+                log("fetch: no fresh story available -> using the banked fallback story")
+                summary("*Reddit fetch came up empty — shipped the banked fallback story.*\n")
+                import shutil
+                for f in ("script.md", "story_source.json"):
+                    shutil.copy(fallback / f, WORK / f)
+            else:
+                raise SystemExit(f"fetch failed with no fallback banked (exit {r.returncode})")
+
+    source = json.loads((WORK / "story_source.json").read_text(encoding="utf-8"))
+    log(f"story: \"{source['title']}\" by u/{source['author']} (score {source.get('score')})")
+    summary(f"## Daily story — {today}\n\n**{source['title']}**\n\n"
+            f"by u/{source['author']} on r/{source['subreddit']} · [source]({source['permalink']})\n")
+
+    # ---- 2. voice + captions + clauses + director
+    log("voiceover: edge-tts synthesis ...")
+    run([sys.executable, "scripts/voiceover.py"])
+    log("captions: whisper transcription ...")
+    run([sys.executable, "scripts/captions.py"])
+    log("clauses: auto clause map (GEN) ...")
+    run([sys.executable, "scripts/clauses.py"], env={"GEN_CLAUSES": "1"})
+    log("director: shot plan ...")
+    run([sys.executable, "scripts/director.py"])
+
+    gen = json.loads((WORK / "gen_story.json").read_text(encoding="utf-8"))
+    total_f = gen["total_f"]
+    summary(f"- {len(gen['shots'])} shots · {total_f} frames ({total_f / FPS:.1f}s) · flash @ f{gen.get('flash')}\n")
+
+    # ---- 3. score + sfx + mix
+    log("music: composing score ...")
+    run([sys.executable, "scripts/music.py"])
+    log("sfx: cue stem ...")
+    run([sys.executable, "scripts/sfx.py"])
+    log("mix: mastering to -14 LUFS ...")
+    run([sys.executable, "scripts/mix.py"])
+
+    # ---- 4. render every frame (Playwright + SwiftShader on CI)
+    log(f"render: {total_f} frames (this is the long step) ...")
+    run(["node", "render.mjs", "frames", f"0-{total_f - 1}", "--story", "gen"], timeout=60 * 240)
+
+    # ---- 5. encode: clean master + captioned version
+    slug = re.sub(r"[^a-z0-9-]+", "_", source["slug"].lower())
+    master = OUT / f"story_{slug}.mp4"
+    captioned = OUT / f"story_{slug}_captions.mp4"
+    log("encode: master ...")
+    run(["ffmpeg", "-y", "-framerate", "30", "-i", "out/frames/f_%06d.jpg", "-i", "work/mix.wav",
+         "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-pix_fmt", "yuv420p",
+         "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest", str(master)],
+        timeout=60 * 40)
+    log("encode: captioned version ...")
+    run(["ffmpeg", "-y", "-i", str(master), "-vf", "ass=work/captions.ass",
+         "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-pix_fmt", "yuv420p",
+         "-c:a", "copy", "-movflags", "+faststart", str(captioned)], timeout=60 * 40)
+
+    dur = probe_duration(captioned)
+    summary(f"- master: `{master.name}` · captioned: `{captioned.name}` · {dur:.1f}s\n")
+
+    # ---- 6. publish (isolated per platform)
+    platforms = {}
+    if DRY_RUN:
+        log("DRY_RUN: build complete, publishing skipped")
+        platforms = {"youtube": {"status": "skipped", "reason": "dry run"},
+                     "instagram": {"status": "skipped", "reason": "dry run"},
+                     "facebook": {"status": "skipped", "reason": "dry run"}}
+        summary("**DRY RUN** — nothing was posted.\n")
+    else:
+        log("publishing ...")
+        r = run([sys.executable, "scripts/publish.py", str(captioned)], check=False)
+        pf = WORK / "publish_results.json"
+        if pf.exists():
+            platforms = json.loads(pf.read_text(encoding="utf-8"))
+        else:
+            platforms = {"error": f"publish exit {r.returncode}"}
+
+    # ---- 7. record + report
+    st["posted"][source["id"]] = {
+        "date": today, "slug": source["slug"], "title": source["title"],
+        "author": source["author"], "permalink": source["permalink"],
+        "duration_s": round(dur, 2), "platforms": platforms,
+    }
+    save_state(st)
+
+    lines = ["| Platform | Status | URL |", "|---|---|---|"]
+    for name in ("facebook", "instagram", "youtube"):
+        p = platforms.get(name, {"status": "missing"})
+        lines.append(f"| {name} | {p.get('status')} | {p.get('url', p.get('reason', p.get('error', '')))} |")
+    summary("\n".join(lines) + "\n")
+    log("done")
+    # loud failure only when EVERY platform failed (state is already recorded)
+    statuses = [p.get("status") for p in platforms.values()]
+    if statuses and all(s == "failed" for s in statuses):
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,102 @@
+name: daily story
+
+on:
+  schedule:
+    # 12:00 America/New_York in both DST regimes; the runner's slot check
+    # (TZ_CHECK) skips whichever run lands outside the current 12:00 hour.
+    - cron: "0 16 * * *"
+    - cron: "0 17 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Build everything but post nothing"
+        type: boolean
+        default: true
+      skip_fetch:
+        description: "Skip Reddit, use the banked fallback story"
+        type: boolean
+        default: false
+
+concurrency:
+  group: daily-story
+  cancel-in-progress: false
+
+jobs:
+  build-and-post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: python deps
+        run: pip install -r requirements.txt
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: node deps
+        run: npm ci
+
+      - name: playwright chromium (cached)
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - name: install chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: whisper model cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: whisper-base-en
+
+      - name: build + post the daily story
+        env:
+          DRY_RUN: ${{ (github.event_name == 'workflow_dispatch' && inputs.dry_run) && '1' || '0' }}
+          TZ_CHECK: ${{ (github.event_name == 'schedule') && '1' || '0' }}
+          SKIP_FETCH: ${{ inputs.skip_fetch == true && '1' || '0' }}
+          SUBREDDIT: ${{ vars.SUBREDDIT || 'AmazingStories' }}
+          REDDIT_CLIENT_ID: ${{ secrets.REDDIT_CLIENT_ID }}
+          REDDIT_CLIENT_SECRET: ${{ secrets.REDDIT_CLIENT_SECRET }}
+          META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_ACCESS_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
+          META_GRAPH_VERSION: ${{ vars.META_GRAPH_VERSION || 'v21.0' }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: python scripts/build_daily.py
+
+      - name: commit state
+        if: always()
+        run: |
+          git config user.name "paxiul-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/state.json
+          git diff --cached --quiet || git commit -m "state: daily story $(date -u +%F) [skip ci]"
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push && break || sleep 10
+          done
+
+      - name: upload videos
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-videos
+          path: |
+            out/*.mp4
+            out/*.srt
+          retention-days: 14
+          if-no-files-found: ignore

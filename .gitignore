@@ -1,0 +1,8 @@
+node_modules/
+work/
+out/
+stills/
+work_v2_backup/
+__pycache__/
+*.pyc
+.env
