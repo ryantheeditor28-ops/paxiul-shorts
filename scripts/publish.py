@@ -230,9 +230,13 @@ def main():
     src = load_source()
     texts = build_texts(src)
     is_short = os.environ.get("IS_SHORT") == "1"
+    # PUBLISH_PLATFORMS=facebook,instagram -> retry only some platforms (default: all)
+    wanted = [p.strip().lower() for p in os.environ.get("PUBLISH_PLATFORMS", "").split(",") if p.strip()]
+    platforms = [(n, f) for n, f in (("facebook", fb_publish), ("instagram", ig_publish), ("youtube", yt_publish))
+                 if not wanted or n in wanted]
 
     results = {}
-    for name, fn in (("facebook", fb_publish), ("instagram", ig_publish), ("youtube", yt_publish)):
+    for name, fn in platforms:
         t0 = time.time()
         try:
             info = fn(mp4, texts) if name != "youtube" else fn(mp4, texts, is_short)
