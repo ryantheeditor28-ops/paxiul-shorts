@@ -125,12 +125,43 @@ def fb_classic(page_id, token, v, mp4, texts, why):
 
 
 # ---------------------------------------------------------------- instagram
+IG_MAX_BYTES = 14_500_000  # Meta's rupload intake rejects IG media above ~16MB (16,777,216)
+
+
+def ig_variant(mp4) -> Path:
+    """two-pass encode that lands the reel under the intake cap, 1080x1920 kept"""
+    import subprocess as sp
+    out = WORK / "ig_variant.mp4"
+    dur = float(sp.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                        "-of", "default=noprint_wrappers=1:nokey=1", str(mp4)],
+                       capture_output=True, text=True, check=True).stdout.strip())
+    target = IG_MAX_BYTES - 200_000
+    audio_kbps = 96
+    video_kbps = max(300, int((target * 8) / dur / 1000) - audio_kbps)
+    sp.run(["ffmpeg", "-y", "-v", "error", "-i", str(mp4),
+            "-c:v", "libx264", "-profile:v", "main", "-pix_fmt", "yuv420p",
+            "-preset", "slow", "-b:v", f"{video_kbps}k", "-maxrate", f"{int(video_kbps * 1.4)}k",
+            "-bufsize", f"{int(video_kbps * 2)}k", "-pass", "1", "-an", "-f", "mp4", os.devnull],
+           check=True)
+    sp.run(["ffmpeg", "-y", "-v", "error", "-i", str(mp4),
+            "-c:v", "libx264", "-profile:v", "main", "-pix_fmt", "yuv420p",
+            "-preset", "slow", "-b:v", f"{video_kbps}k", "-maxrate", f"{int(video_kbps * 1.4)}k",
+            "-bufsize", f"{int(video_kbps * 2)}k", "-pass", "2",
+            "-c:a", "aac", "-b:a", f"{audio_kbps}k", "-movflags", "+faststart", str(out)],
+           check=True)
+    print(f"[ig] variant: {mp4.stat().st_size / 1e6:.1f}MB -> {out.stat().st_size / 1e6:.1f}MB "
+          f"({video_kbps}kbps video, {dur:.0f}s)", flush=True)
+    return out
+
+
 def ig_publish(mp4, texts):
     ig_user_id = os.environ.get("IG_USER_ID", "")
     token = os.environ.get("META_ACCESS_TOKEN", "")
     if not (ig_user_id and token):
         return {"status": "skipped", "reason": "secrets missing (IG_USER_ID / META_ACCESS_TOKEN)"}
     v = graph_version()
+    if mp4.stat().st_size > IG_MAX_BYTES:
+        mp4 = ig_variant(mp4)
 
     r = requests.post(graph_url(f"{ig_user_id}/media"),
                       data={"media_type": "REELS", "upload_type": "resumable",
