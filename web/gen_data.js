@@ -3,22 +3,22 @@
 export const DATA = {
  "slug": "the-75-vending-machine",
  "total": 5260,
- "flash": 2638,
+ "flash": 2640,
  "light": [
   {
    "from": 0,
    "preset": "day"
   },
   {
-   "from": 2640,
+   "from": 2642,
    "preset": "golden"
   },
   {
-   "from": 3216,
+   "from": 3215,
    "preset": "day"
   },
   {
-   "from": 4806,
+   "from": 4807,
    "preset": "golden"
   }
  ],
@@ -127,7 +127,7 @@ export const DATA = {
   {
    "id": "S04",
    "a": 332,
-   "b": 415,
+   "b": 416,
    "set": "w",
    "kind": "holdCU",
    "focus": [
@@ -156,14 +156,14 @@ export const DATA = {
   },
   {
    "id": "S05",
-   "a": 415,
+   "a": 416,
    "b": 456,
    "set": "s",
    "kind": "holdMed",
    "focus": [
-    60.4,
-    1.45,
-    -2.5
+    59.7,
+    1.4,
+    -1.7
    ],
    "dof": [
     0.6,
@@ -173,22 +173,22 @@ export const DATA = {
     {
      "who": "narrator",
      "dx": 0.0,
-     "x": 60.36,
+     "x": 59.66,
      "facing": -1,
      "mode": "stand",
      "gesture": "talk"
     },
     {
      "who": "gus",
-     "x": 60.98,
+     "x": 60.28,
      "facing": -1,
      "mode": "stand",
      "gesture": "idle"
     }
    ],
    "narrator": {
-    "x": 60.36,
-    "z": -2.5
+    "x": 59.66,
+    "z": -1.7
    }
   },
   {
@@ -198,9 +198,9 @@ export const DATA = {
    "set": "s",
    "kind": "pullOut",
    "focus": [
-    60.4,
-    1.45,
-    -2.5
+    59.7,
+    1.4,
+    -1.7
    ],
    "dof": [
     0.55,
@@ -210,15 +210,15 @@ export const DATA = {
     {
      "who": "narrator",
      "dx": 0.0,
-     "x": 60.46,
+     "x": 59.76,
      "facing": 1,
      "mode": "stand",
      "gesture": "talk"
     }
    ],
    "narrator": {
-    "x": 60.46,
-    "z": -2.5
+    "x": 59.76,
+    "z": -1.7
    }
   },
   {
@@ -254,13 +254,13 @@ export const DATA = {
   {
    "id": "S08",
    "a": 582,
-   "b": 678,
+   "b": 679,
    "set": "s",
    "kind": "holdWide",
    "focus": [
-    60.4,
-    1.45,
-    -2.5
+    59.7,
+    1.4,
+    -1.7
    ],
    "dof": [
     0.45,
@@ -270,34 +270,34 @@ export const DATA = {
     {
      "who": "narrator",
      "dx": 0.0,
-     "x": 60.62,
+     "x": 59.92,
      "facing": -1,
      "mode": "stand",
      "gesture": "talk"
     },
     {
      "who": "gus",
-     "x": 61.24,
+     "x": 60.54,
      "facing": -1,
      "mode": "stand",
      "gesture": "idle"
     }
    ],
    "narrator": {
-    "x": 60.62,
-    "z": -2.5
+    "x": 59.92,
+    "z": -1.7
    }
   },
   {
    "id": "S09",
-   "a": 678,
+   "a": 679,
    "b": 780,
    "set": "s",
    "kind": "holdMed",
    "focus": [
-    60.4,
-    1.45,
-    -2.5
+    59.7,
+    1.4,
+    -1.7
    ],
    "dof": [
     0.6,
@@ -307,15 +307,15 @@ export const DATA = {
     {
      "who": "narrator",
      "dx": 0.0,
-     "x": 60.54,
+     "x": 59.84,
      "facing": -1,
      "mode": "stand",
      "gesture": "talk"
     }
    ],
    "narrator": {
-    "x": 60.54,
-    "z": -2.5
+    "x": 59.84,
+    "z": -1.7
    }
   },
   {
@@ -325,9 +325,9 @@ export const DATA = {
    "set": "s",
    "kind": "holdWide",
    "focus": [
-    60.4,
-    1.45,
-    -2.5
+    59.7,
+    1.4,
+    -1.7
    ],
    "dof": [
     0.45,
@@ -337,15 +337,15 @@ export const DATA = {
     {
      "who": "narrator",
      "dx": 0.0,
-     "x": 60.66,
+     "x": 59.96,
      "facing": 1,
      "mode": "stand",
      "gesture": "talk"
     }
    ],
    "narrator": {
-    "x": 60.66,
-    "z": -2.5
+    "x": 59.96,
+    "z": -1.7
    }
   },
   {
@@ -355,9 +355,9 @@ export const DATA = {
    "set": "s",
    "kind": "holdCU",
    "focus": [
-    58.5,
-    3.1,
-    -3.5
+    58.4,
+    3.3,
+    -3.4
    ],
    "dof": [
     0.78,
@@ -367,22 +367,22 @@ export const DATA = {
     {
      "who": "narrator",
      "dx": 0.0,
-     "x": 60.62,
+     "x": 59.92,
      "facing": -1,
      "mode": "stand",
      "gesture": "talk"
     },
     {
      "who": "gus",
-     "x": 61.24,
+     "x": 60.54,
      "facing": 1,
      "mode": "stand",
      "gesture": "idle"
     }
    ],
    "narrator": {
-    "x": 60.62,
-    "z": -2.5
+    "x": 59.92,
+    "z": -1.7
    }
   },
   {
@@ -392,9 +392,9 @@ export const DATA = {
    "set": "s",
    "kind": "holdMed",
    "focus": [
-    60.4,
-    1.45,
-    -2.5
+    59.7,
+    1.4,
+    -1.7
    ],
    "dof": [
     0.6,
@@ -404,15 +404,15 @@ export const DATA = {
     {
      "who": "narrator",
      "dx": 0.0,
-     "x": 60.73,
+     "x": 60.03,
      "facing": -1,
      "mode": "stand",
      "gesture": "talk"
     }
    ],
    "narrator": {
-    "x": 60.73,
-    "z": -2.5
+    "x": 60.03,
+    "z": -1.7
    }
   },
   {
@@ -478,7 +478,7 @@ export const DATA = {
   {
    "id": "S15",
    "a": 1135,
-   "b": 1226,
+   "b": 1227,
    "set": "w",
    "kind": "holdCU",
    "focus": [
@@ -507,7 +507,7 @@ export const DATA = {
   },
   {
    "id": "S16",
-   "a": 1226,
+   "a": 1227,
    "b": 1449,
    "set": "w",
    "kind": "descend",
@@ -628,7 +628,7 @@ export const DATA = {
   {
    "id": "S20",
    "a": 1806,
-   "b": 1846,
+   "b": 1863,
    "set": "w",
    "kind": "lowCU",
    "focus": [
@@ -657,7 +657,7 @@ export const DATA = {
   },
   {
    "id": "S21",
-   "a": 1846,
+   "a": 1863,
    "b": 1917,
    "set": "r",
    "kind": "holdCU",
@@ -778,7 +778,7 @@ export const DATA = {
   {
    "id": "S25",
    "a": 2125,
-   "b": 2302,
+   "b": 2301,
    "set": "r",
    "kind": "pushIn",
    "focus": [
@@ -807,7 +807,7 @@ export const DATA = {
   },
   {
    "id": "S26",
-   "a": 2302,
+   "a": 2301,
    "b": 2344,
    "set": "r",
    "kind": "lowCU",
@@ -898,7 +898,7 @@ export const DATA = {
   {
    "id": "S29",
    "a": 2601,
-   "b": 2624,
+   "b": 2626,
    "set": "w",
    "kind": "lowCU",
    "focus": [
@@ -927,7 +927,7 @@ export const DATA = {
   },
   {
    "id": "S30",
-   "a": 2638,
+   "a": 2640,
    "b": 2792,
    "set": "r",
    "kind": "twoShot",
@@ -972,7 +972,7 @@ export const DATA = {
   {
    "id": "S31",
    "a": 2792,
-   "b": 2895,
+   "b": 2896,
    "set": "r",
    "kind": "holdCU",
    "focus": [
@@ -1008,8 +1008,8 @@ export const DATA = {
   },
   {
    "id": "S32",
-   "a": 2895,
-   "b": 2930,
+   "a": 2896,
+   "b": 2928,
    "set": "r",
    "kind": "holdMed",
    "focus": [
@@ -1052,7 +1052,7 @@ export const DATA = {
   },
   {
    "id": "S33",
-   "a": 2930,
+   "a": 2928,
    "b": 3070,
    "set": "r",
    "kind": "drift",
@@ -1090,7 +1090,7 @@ export const DATA = {
   {
    "id": "S34",
    "a": 3070,
-   "b": 3123,
+   "b": 3136,
    "set": "r",
    "kind": "holdCU",
    "focus": [
@@ -1133,8 +1133,8 @@ export const DATA = {
   },
   {
    "id": "S35",
-   "a": 3123,
-   "b": 3214,
+   "a": 3136,
+   "b": 3213,
    "set": "r",
    "kind": "holdMed",
    "focus": [
@@ -1170,14 +1170,14 @@ export const DATA = {
   },
   {
    "id": "S36",
-   "a": 3214,
-   "b": 3377,
+   "a": 3213,
+   "b": 3378,
    "set": "s",
    "kind": "drift",
    "focus": [
-    60.4,
-    1.45,
-    -2.5
+    59.7,
+    1.4,
+    -1.7
    ],
    "dof": [
     0.6,
@@ -1187,27 +1187,27 @@ export const DATA = {
     {
      "who": "narrator",
      "dx": 0.0,
-     "x": 60.21,
+     "x": 59.51,
      "facing": 1,
      "mode": "stand",
      "gesture": "talk"
     }
    ],
    "narrator": {
-    "x": 60.21,
-    "z": -2.5
+    "x": 59.51,
+    "z": -1.7
    }
   },
   {
    "id": "S37",
-   "a": 3377,
+   "a": 3378,
    "b": 3433,
    "set": "s",
    "kind": "holdCU",
    "focus": [
-    60.4,
-    1.45,
-    -2.5
+    59.7,
+    1.4,
+    -1.7
    ],
    "dof": [
     0.78,
@@ -1217,15 +1217,15 @@ export const DATA = {
     {
      "who": "narrator",
      "dx": 0.0,
-     "x": 60.59,
+     "x": 59.89,
      "facing": 1,
      "mode": "stand",
      "gesture": "talk"
     }
    ],
    "narrator": {
-    "x": 60.59,
-    "z": -2.5
+    "x": 59.89,
+    "z": -1.7
    }
   },
   {
@@ -1235,9 +1235,9 @@ export const DATA = {
    "set": "s",
    "kind": "lowCU",
    "focus": [
-    60.4,
-    1.45,
-    -2.5
+    59.7,
+    1.4,
+    -1.7
    ],
    "dof": [
     0.8,
@@ -1247,27 +1247,27 @@ export const DATA = {
     {
      "who": "narrator",
      "dx": 0.0,
-     "x": 60.37,
+     "x": 59.67,
      "facing": 1,
      "mode": "stand",
      "gesture": "talk"
     }
    ],
    "narrator": {
-    "x": 60.37,
-    "z": -2.5
+    "x": 59.67,
+    "z": -1.7
    }
   },
   {
    "id": "S39",
    "a": 3510,
-   "b": 3598,
+   "b": 3600,
    "set": "s",
    "kind": "twoShot",
    "focus": [
-    59.93,
+    59.23,
     1.25,
-    -3.48
+    -2.27
    ],
    "dof": [
     0.5,
@@ -1277,28 +1277,28 @@ export const DATA = {
     {
      "who": "narrator",
      "dx": 0.0,
-     "x": 60.16,
+     "x": 59.46,
      "facing": 1,
      "mode": "stand",
      "gesture": "talk"
     },
     {
      "who": "cow2",
-     "x": 59.46,
+     "x": 58.76,
      "facing": -1,
      "mode": "stand",
      "gesture": "idle"
     }
    ],
    "narrator": {
-    "x": 60.16,
-    "z": -2.5
+    "x": 59.46,
+    "z": -1.7
    }
   },
   {
    "id": "S40",
-   "a": 3598,
-   "b": 3689,
+   "a": 3600,
+   "b": 3690,
    "set": "r",
    "kind": "holdCU",
    "focus": [
@@ -1327,14 +1327,14 @@ export const DATA = {
   },
   {
    "id": "S41",
-   "a": 3689,
-   "b": 3775,
+   "a": 3690,
+   "b": 3774,
    "set": "s",
    "kind": "holdMed",
    "focus": [
-    60.4,
-    1.45,
-    -2.5
+    59.7,
+    1.4,
+    -1.7
    ],
    "dof": [
     0.6,
@@ -1344,20 +1344,20 @@ export const DATA = {
     {
      "who": "narrator",
      "dx": 0.0,
-     "x": 60.28,
+     "x": 59.58,
      "facing": 1,
      "mode": "stand",
      "gesture": "talk"
     }
    ],
    "narrator": {
-    "x": 60.28,
-    "z": -2.5
+    "x": 59.58,
+    "z": -1.7
    }
   },
   {
    "id": "S42",
-   "a": 3775,
+   "a": 3774,
    "b": 3825,
    "set": "w",
    "kind": "lowCU",
@@ -1388,7 +1388,7 @@ export const DATA = {
   {
    "id": "S43",
    "a": 3825,
-   "b": 3904,
+   "b": 3905,
    "set": "w",
    "kind": "holdMed",
    "focus": [
@@ -1417,8 +1417,8 @@ export const DATA = {
   },
   {
    "id": "S44",
-   "a": 3904,
-   "b": 4068,
+   "a": 3905,
+   "b": 4055,
    "set": "w",
    "kind": "descend",
    "focus": [
@@ -1447,8 +1447,8 @@ export const DATA = {
   },
   {
    "id": "S45",
-   "a": 4068,
-   "b": 4158,
+   "a": 4055,
+   "b": 4156,
    "set": "w",
    "kind": "holdWide",
    "focus": [
@@ -1477,8 +1477,8 @@ export const DATA = {
   },
   {
    "id": "S46",
-   "a": 4158,
-   "b": 4230,
+   "a": 4156,
+   "b": 4228,
    "set": "w",
    "kind": "lowCU",
    "focus": [
@@ -1507,14 +1507,14 @@ export const DATA = {
   },
   {
    "id": "S47",
-   "a": 4230,
-   "b": 4272,
+   "a": 4228,
+   "b": 4269,
    "set": "s",
    "kind": "holdCU",
    "focus": [
-    60.4,
-    1.45,
-    -2.5
+    59.7,
+    1.4,
+    -1.7
    ],
    "dof": [
     0.78,
@@ -1524,28 +1524,28 @@ export const DATA = {
     {
      "who": "narrator",
      "dx": 0.0,
-     "x": 60.2,
+     "x": 59.5,
      "facing": -1,
      "mode": "stand",
      "gesture": "talk"
     },
     {
      "who": "gus",
-     "x": 60.82,
+     "x": 60.12,
      "facing": 1,
      "mode": "stand",
      "gesture": "idle"
     }
    ],
    "narrator": {
-    "x": 60.2,
-    "z": -2.5
+    "x": 59.5,
+    "z": -1.7
    }
   },
   {
    "id": "S48",
-   "a": 4272,
-   "b": 4385,
+   "a": 4269,
+   "b": 4399,
    "set": "w",
    "kind": "pushIn",
    "focus": [
@@ -1574,14 +1574,14 @@ export const DATA = {
   },
   {
    "id": "S49",
-   "a": 4385,
-   "b": 4465,
+   "a": 4399,
+   "b": 4467,
    "set": "s",
    "kind": "holdMed",
    "focus": [
-    60.4,
-    1.45,
-    -2.5
+    59.7,
+    1.4,
+    -1.7
    ],
    "dof": [
     0.6,
@@ -1591,21 +1591,21 @@ export const DATA = {
     {
      "who": "narrator",
      "dx": 0.0,
-     "x": 60.46,
+     "x": 59.76,
      "facing": -1,
      "mode": "stand",
      "gesture": "talk"
     }
    ],
    "narrator": {
-    "x": 60.46,
-    "z": -2.5
+    "x": 59.76,
+    "z": -1.7
    }
   },
   {
    "id": "S50",
-   "a": 4465,
-   "b": 4593,
+   "a": 4467,
+   "b": 4591,
    "set": "w",
    "kind": "overhead",
    "focus": [
@@ -1641,44 +1641,44 @@ export const DATA = {
   },
   {
    "id": "S51",
-   "a": 4593,
-   "b": 4717,
+   "a": 4591,
+   "b": 4719,
    "set": "s",
-   "kind": "holdWide",
+   "kind": "pushIn",
    "focus": [
-    60.4,
-    1.45,
-    -2.5
+    59.7,
+    1.4,
+    -1.7
    ],
    "dof": [
-    0.45,
-    9
+    0.65,
+    11
    ],
    "cast": [
     {
      "who": "narrator",
      "dx": 0.0,
-     "x": 60.64,
+     "x": 59.94,
      "facing": -1,
      "mode": "stand",
      "gesture": "talk"
     }
    ],
    "narrator": {
-    "x": 60.64,
-    "z": -2.5
+    "x": 59.94,
+    "z": -1.7
    }
   },
   {
    "id": "S52",
-   "a": 4717,
-   "b": 4804,
+   "a": 4719,
+   "b": 4805,
    "set": "s",
    "kind": "holdCU",
    "focus": [
-    60.4,
-    1.2,
-    -2.5
+    59.7,
+    1.15,
+    -1.7
    ],
    "dof": [
     0.78,
@@ -1688,21 +1688,21 @@ export const DATA = {
     {
      "who": "narrator",
      "dx": 0.0,
-     "x": 60.3,
+     "x": 59.6,
      "facing": 1,
      "mode": "stand",
      "gesture": "talk"
     }
    ],
    "narrator": {
-    "x": 60.3,
-    "z": -2.5
+    "x": 59.6,
+    "z": -1.7
    }
   },
   {
    "id": "S53",
-   "a": 4804,
-   "b": 4915,
+   "a": 4805,
+   "b": 4913,
    "set": "w",
    "kind": "holdMed",
    "focus": [
@@ -1731,8 +1731,8 @@ export const DATA = {
   },
   {
    "id": "S54",
-   "a": 4915,
-   "b": 4999,
+   "a": 4913,
+   "b": 5000,
    "set": "w",
    "kind": "pullOut",
    "focus": [
@@ -1761,8 +1761,8 @@ export const DATA = {
   },
   {
    "id": "S55",
-   "a": 4999,
-   "b": 5048,
+   "a": 5000,
+   "b": 5046,
    "set": "w",
    "kind": "holdCU",
    "focus": [
@@ -1791,8 +1791,8 @@ export const DATA = {
   },
   {
    "id": "S56",
-   "a": 5048,
-   "b": 5084,
+   "a": 5046,
+   "b": 5085,
    "set": "w",
    "kind": "holdMed",
    "focus": [
@@ -1821,7 +1821,7 @@ export const DATA = {
   },
   {
    "id": "S57",
-   "a": 5084,
+   "a": 5085,
    "b": 5260,
    "set": "w",
    "kind": "pullOut",

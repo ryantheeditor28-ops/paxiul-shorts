@@ -186,12 +186,16 @@ def main():
         else:
             platforms = {"error": f"publish exit {r.returncode}"}
 
-    # ---- 7. record + report
-    st["posted"][source["id"]] = {
+    # ---- 7. record + report (dry runs never count as posted)
+    entry = {
         "date": today, "slug": source["slug"], "title": source["title"],
         "author": source["author"], "permalink": source["permalink"],
         "duration_s": round(dur, 2), "platforms": platforms,
     }
+    if DRY_RUN:
+        st.setdefault("dry_runs", {})[source["id"]] = entry
+    else:
+        st["posted"][source["id"]] = entry
     save_state(st)
 
     lines = ["| Platform | Status | URL |", "|---|---|---|"]
