@@ -169,6 +169,25 @@ def main():
     dur = probe_duration(captioned)
     summary(f"- master: `{master.name}` · captioned: `{captioned.name}` · {dur:.1f}s\n")
 
+    # ---- 5b. stage the video in the public repo for Instagram's video_url flow
+    ig_video_url = ""
+    if not DRY_RUN:
+        media = ROOT / "media"
+        media.mkdir(exist_ok=True)
+        staged = media / captioned.name
+        import shutil
+        shutil.copyfile(captioned, staged)
+        log("media: committing the video for IG's video_url fetch ...")
+        run(["git", "add", str(staged.relative_to(ROOT)).replace("\\", "/")])
+        run(["git", "-c", "user.name=paxiul-bot",
+             "-c", "user.email=actions@users.noreply.github.com",
+             "commit", "--no-edit", "-m", f"media: {source['slug']} [skip ci]"], check=False)
+        run(["git", "pull", "--rebase", "origin", "main"], check=False)
+        run(["git", "push", "origin", "main"], check=False)
+        repo = os.environ.get("GITHUB_REPOSITORY", "ryantheeditor28-ops/paxiul-shorts")
+        ig_video_url = f"https://raw.githubusercontent.com/{repo}/main/media/{captioned.name}"
+        summary(f"- IG source: `{ig_video_url}`\n")
+
     # ---- 6. publish (isolated per platform)
     platforms = {}
     if DRY_RUN:
@@ -179,7 +198,8 @@ def main():
         summary("**DRY RUN** — nothing was posted.\n")
     else:
         log("publishing ...")
-        r = run([sys.executable, "scripts/publish.py", str(captioned)], check=False)
+        r = run([sys.executable, "scripts/publish.py", str(captioned)],
+                env={"IG_VIDEO_URL": ig_video_url}, check=False)
         pf = WORK / "publish_results.json"
         if pf.exists():
             platforms = json.loads(pf.read_text(encoding="utf-8"))

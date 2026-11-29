@@ -154,12 +154,60 @@ def ig_variant(mp4) -> Path:
     return out
 
 
+def _ig_publish_and_link(ig_user_id, token, v, container_id):
+    """media_publish a FINISHED container and resolve its permalink"""
+    r = requests.post(graph_url(f"{ig_user_id}/media_publish"),
+                      data={"creation_id": container_id, "access_token": token}, timeout=120)
+    payload = r.json() if r.content else {}
+    if r.status_code >= 400 or payload.get("error"):
+        raise RuntimeError(f"media_publish failed: {str(payload)[:300]}")
+    media_id = payload.get("id", "")
+    if not media_id:
+        raise RuntimeError("media_publish returned no media id")
+    permalink = None
+    try:
+        r = requests.get(graph_url(media_id, fields="permalink", access_token=token), timeout=60)
+        permalink = (r.json() or {}).get("permalink")
+    except Exception:  # noqa: BLE001 - cosmetic
+        pass
+    return {"status": "published", "id": media_id,
+            "url": permalink or f"https://www.instagram.com/reel/{media_id}/"}
+
+
 def ig_publish(mp4, texts):
     ig_user_id = os.environ.get("IG_USER_ID", "")
     token = os.environ.get("META_ACCESS_TOKEN", "")
     if not (ig_user_id and token):
         return {"status": "skipped", "reason": "secrets missing (IG_USER_ID / META_ACCESS_TOKEN)"}
     v = graph_version()
+
+    # Preferred: video_url flow (build_daily commits the video to the public repo and
+    # passes IG_VIDEO_URL). Meta fetches the file themselves - bypasses the rupload
+    # intake that chokes on larger files.
+    video_url = os.environ.get("IG_VIDEO_URL", "")
+    if video_url:
+        r = requests.post(graph_url(f"{ig_user_id}/media"),
+                          data={"media_type": "REELS", "video_url": video_url,
+                                "caption": texts["instagram_caption"], "access_token": token},
+                          timeout=120)
+        payload = r.json() if r.content else {}
+        if r.status_code >= 400 or payload.get("error"):
+            raise RuntimeError(f"container (video_url) failed: {str(payload)[:300]}")
+        container_id = payload.get("id", "")
+        deadline = time.time() + 900
+        while time.time() < deadline:
+            r = requests.get(graph_url(container_id, fields="status_code,status",
+                                       access_token=token), timeout=60)
+            status = (r.json() or {}).get("status_code")
+            if status == "FINISHED":
+                break
+            if status in ("ERROR", "EXPIRED"):
+                raise RuntimeError(f"container {container_id}: {status}")
+            time.sleep(15)
+        else:
+            raise TimeoutError("video_url container never reached FINISHED (900s)")
+        return _ig_publish_and_link(ig_user_id, token, v, container_id)
+
     if mp4.stat().st_size > IG_MAX_BYTES:
         mp4 = ig_variant(mp4)
 
