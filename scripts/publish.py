@@ -33,7 +33,7 @@ def graph_version():
 
 
 def graph_url(path, **params):
-    url = f"{GRAPH_BASE}/{graph_version()}/{path}"
+    url = f"{GRAPH_BASE}/v{graph_version()}/{path}"
     if params:
         url += "?" + "&".join(f"{k}={requests.utils.quote(str(v))}" for k, v in params.items())
     return url
