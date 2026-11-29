@@ -1,8 +1,9 @@
 # Daily build orchestrator: fetch a Reddit story -> voice -> captions -> clauses ->
 # director -> music/sfx/mix -> render -> encode -> (post to FB/IG/YT).
 # Runs identically locally and on GitHub Actions. Every step is idempotent-safe:
-#   - the America/New_York slot check (TZ_CHECK=1) skips runs outside the 12:00 slot
-#   - state.json's "posted today" guard prevents double posts
+#   - the America/New_York slot check (TZ_CHECK=1) skips runs outside the
+#     SLOT_HOURS slots (default 12:00 and 20:00 ET = two posts a day)
+#   - state.json's per-day guard allows up to MAX_PER_DAY posts (default 2)
 #   - DRY_RUN=1 builds everything but never posts
 import datetime
 import json
@@ -25,7 +26,8 @@ FPS = 30
 DRY_RUN = os.environ.get("DRY_RUN") == "1"
 TZ_CHECK = os.environ.get("TZ_CHECK") == "1"
 SKIP_FETCH = os.environ.get("SKIP_FETCH") == "1"
-SLOT_HOUR = int(os.environ.get("SLOT_HOUR", "12"))
+SLOT_HOURS = tuple(int(h) for h in os.environ.get("SLOT_HOURS", "12,20").split(",") if h.strip())
+MAX_PER_DAY = int(os.environ.get("MAX_PER_DAY", "2"))
 TZ_NAME = os.environ.get("TZ_NAME", "America/New_York")
 
 
@@ -62,13 +64,15 @@ def save_state(st):
 
 
 def slot_ok():
-    """12:00 America/New_York, guarded against GitHub cron drift (runs at 16:00+17:00 UTC)"""
+    """12:00 + 20:00 America/New_York, guarded against GitHub cron drift
+    (runs at 16:00+17:00 and 00:00+01:00 UTC)"""
     if not TZ_CHECK:
         return True
     now = datetime.datetime.now(ZoneInfo(TZ_NAME))
-    if now.hour == SLOT_HOUR:
+    if now.hour in SLOT_HOURS:
         return True
-    log(f"slot check: {now.isoformat()} is outside the {SLOT_HOUR:02d}:00 {TZ_NAME} slot -> skip")
+    hours = ", ".join(f"{h:02d}:00" for h in SLOT_HOURS)
+    log(f"slot check: {now.isoformat()} is outside the {hours} {TZ_NAME} slots -> skip")
     return False
 
 
@@ -120,8 +124,9 @@ def _body():
         return 0
     st = state()
     today = datetime.datetime.now(ZoneInfo(TZ_NAME)).date().isoformat()
-    if any(v.get("date") == today for v in st["posted"].values()):
-        log("a story is already posted today -> nothing to do")
+    posted_today = sum(1 for v in st["posted"].values() if v.get("date") == today)
+    if posted_today >= MAX_PER_DAY:
+        log(f"{posted_today} story/stories already posted today (limit {MAX_PER_DAY}) -> nothing to do")
         return 0
 
     WORK.mkdir(exist_ok=True)

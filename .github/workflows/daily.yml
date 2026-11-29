@@ -2,10 +2,13 @@ name: daily story
 
 on:
   schedule:
-    # 12:00 America/New_York in both DST regimes; the runner's slot check
-    # (TZ_CHECK) skips whichever run lands outside the current 12:00 hour.
+    # Two posts a day: 12:00 + 20:00 America/New_York. Each slot has two UTC
+    # crons (DST regimes); the runner's slot check (TZ_CHECK) skips whichever
+    # run lands outside the current 12:00 / 20:00 hour.
     - cron: "0 16 * * *"
     - cron: "0 17 * * *"
+    - cron: "0 0 * * *"
+    - cron: "0 1 * * *"
   workflow_dispatch:
     inputs:
       dry_run:
