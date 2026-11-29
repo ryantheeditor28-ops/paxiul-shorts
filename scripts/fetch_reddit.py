@@ -73,6 +73,61 @@ def fetch_listing(path, token):
     return []
 
 
+# ---------------------------------------------------------------- RSS fallback (no app)
+# reddit serves Atom feeds on *.rss even when .json is blocked, with the full selftext
+# as HTML content for text posts. No scores available there (score filter skipped).
+import re as _re
+import xml.etree.ElementTree as ET
+
+def fetch_rss(subreddit, sort="hot", t="week"):
+    url = f"https://www.reddit.com/r/{subreddit}/{sort}/.rss"
+    if sort == "top":
+        url = f"https://www.reddit.com/r/{subreddit}/top/.rss?t={t}"
+    for attempt in range(3):
+        try:
+            r = requests.get(url, headers={"User-Agent": UA}, timeout=30)
+            if r.status_code != 200:
+                print(f"reddit rss {sort}: {r.status_code}, retry {attempt + 1}")
+            else:
+                break
+        except Exception as exc:  # noqa: BLE001
+            print(f"reddit rss {sort}: {exc}, retry {attempt + 1}")
+        time.sleep(2 + attempt)
+    else:
+        return []
+    try:
+        root = ET.fromstring(r.content)
+    except ET.ParseError as exc:
+        print(f"reddit rss parse failed: {exc}")
+        return []
+    ns = {"a": "http://www.w3.org/2005/Atom"}
+    out = []
+    for entry in root.findall("a:entry", ns):
+        title = (entry.findtext("a:title", "", ns) or "").strip()
+        link = ""
+        lel = entry.find("a:link", ns)
+        if lel is not None:
+            link = lel.get("href", "")
+        author = entry.findtext("a:author/a:name", "", ns) or "unknown"
+        html = entry.findtext("a:content", "", ns) or ""
+        m = _re.search(r"/comments/([a-z0-9]+)/", link)
+        pid = m.group(1) if m else ""
+        # selftext HTML -> prose (block tags to newlines, strip the rest)
+        html = _re.sub(r"(?i)</p>|<br\s*/?>|</li>|</h\d>", "\n", html)
+        text = _re.sub(r"<[^>]+>", "", html)
+        text = clean_text(text)
+        # skip media/link posts (little text, image/video hosts present)
+        if len(text) < 200 or "i.redd.it" in html or "v.redd.it" in html:
+            continue
+        out.append({"id": pid, "title": title, "author": author,
+                    "permalink": f"/r/{subreddit}/comments/{pid}/",
+                    "selftext": text, "score": 0, "stickied": False,
+                    "over_18": False, "spoiler": False, "num_comments": 0,
+                    "subreddit": subreddit})
+    print(f"reddit rss {sort}: {len(out)} text posts")
+    return out
+
+
 def clean_text(text):
     """reddit markdown -> clean narration prose"""
     text = text.replace("&amp;", "&").replace("&gt;", ">").replace("&lt;", "<").replace("&#39;", "'").replace("&quot;", '"')
@@ -109,7 +164,7 @@ def qualifying(post):
     words = len(body.split())
     if not (MIN_WORDS <= words <= MAX_WORDS):
         return f"len {words}"
-    if post.get("score", 0) < MIN_SCORE:
+    if not post.get("rss") and post.get("score", 0) < MIN_SCORE:
         return f"score {post.get('score')}"
     return None
 
@@ -136,22 +191,31 @@ def main():
     print(f"state: {len(seen)} stories already used")
 
     token = bearer_token()
-    paths = [f"/r/{SUBREDDIT}/hot", f"/r/{SUBREDDIT}/top/?t=week", f"/r/{SUBREDDIT}/top/?t=month"]
     picked = None
     report = []
-    for path in paths:
-        for post in fetch_listing(path, token):
-            pid = post.get("id")
-            if not pid or pid in seen:
-                continue
-            why = qualifying(post)
-            if why:
-                report.append(f"  skip {pid}: {why}")
-                continue
-            picked = post
-            break
-        if picked:
-            break
+    candidates = []
+    subs = [s.strip() for s in SUBREDDIT.split(",") if s.strip()]
+    if token:
+        for sub in subs:
+            for path in (f"/r/{sub}/hot", f"/r/{sub}/top/?t=week"):
+                candidates.extend(fetch_listing(path, token))
+    if not candidates:
+        # no OAuth creds or all json listings blocked -> Atom feeds (no app required)
+        for sub in subs:
+            for sort, t in (("hot", "day"), ("top", "week"), ("top", "month")):
+                for post in fetch_rss(sub, sort, t):
+                    post["rss"] = True
+                    candidates.append(post)
+    for post in candidates:
+        pid = post.get("id")
+        if not pid or pid in seen:
+            continue
+        why = qualifying(post)
+        if why:
+            report.append(f"  skip {pid}: {why}")
+            continue
+        picked = post
+        break
     if report:
         print("\n".join(report[:12]))
     if not picked:
@@ -172,7 +236,7 @@ def main():
         "permalink": "https://reddit.com" + picked.get("permalink", ""),
         "score": picked.get("score"),
         "num_comments": picked.get("num_comments"),
-        "subreddit": SUBREDDIT,
+        "subreddit": picked.get("subreddit", SUBREDDIT),
         "words": len(body.split()),
     }
     with open(os.path.join(WORK, "story_source.json"), "w", encoding="utf-8") as fh:
