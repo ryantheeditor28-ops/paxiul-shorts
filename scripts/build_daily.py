@@ -207,6 +207,11 @@ def main():
             platforms = {"error": f"publish exit {r.returncode}"}
 
     # ---- 7. record + report (dry runs never count as posted)
+    # prune media files older than 7 days (IG fetches the current one at publish time)
+    cutoff = time.time() - 7 * 86400
+    for f in (ROOT / "media").glob("*.mp4") if (ROOT / "media").exists() else []:
+        if f.stat().st_mtime < cutoff and f.name != captioned.name:
+            run(["git", "rm", "-q", str(f.relative_to(ROOT)).replace("\\", "/")], check=False)
     entry = {
         "date": today, "slug": source["slug"], "title": source["title"],
         "author": source["author"], "permalink": source["permalink"],
