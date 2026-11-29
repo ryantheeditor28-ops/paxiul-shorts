@@ -143,10 +143,15 @@ def ig_publish(mp4, texts):
         raise RuntimeError(f"container returned no id: {str(payload)[:300]}")
     upload_uri = payload.get("uri") or f"{RUPLOAD_IG}/{container_id}"
 
+    size = mp4.stat().st_size
     with open(mp4, "rb") as fh:
         r = requests.post(upload_uri,
                           headers={"Authorization": f"OAuth {token}", "offset": "0",
-                                   "Content-Type": "application/octet-stream"},
+                                   "Content-Type": "application/octet-stream",
+                                   "Content-Length": str(size),
+                                   "X-Entity-Length": str(size),
+                                   "X-Entity-Name": mp4.name,
+                                   "X-Entity-Type": "video/mp4"},
                           data=fh, timeout=1800)
     if r.status_code >= 400:
         raise RuntimeError(f"upload failed ({r.status_code}): {r.text[:300]}")
