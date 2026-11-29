@@ -95,8 +95,15 @@ def main():
     # ---- 1. fetch the next story (or reuse an existing one when SKIP_FETCH)
     if SKIP_FETCH:
         if not (WORK / "story_source.json").exists():
-            raise SystemExit("SKIP_FETCH=1 but work/story_source.json is missing")
-        log("fetch: skipped (using the staged story)")
+            fallback = ROOT / "stories" / "fallback"
+            if not (fallback / "story_source.json").exists():
+                raise SystemExit("SKIP_FETCH=1, no staged story, and no banked fallback")
+            import shutil
+            for f in ("script.md", "story_source.json"):
+                shutil.copy(fallback / f, WORK / f)
+            log("fetch: skipped (banked fallback story)")
+        else:
+            log("fetch: skipped (using the staged story)")
     else:
         env = {"SUBREDDIT": os.environ.get("SUBREDDIT", "AmazingStories")}
         if os.environ.get("FORCE_ID"):
