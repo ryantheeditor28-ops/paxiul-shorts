@@ -107,7 +107,12 @@ jobs:
           git add data/state.json
           git diff --cached --quiet || git commit -m "state: daily story $(date -u +%F) [skip ci]"
           for i in 1 2 3; do
-            git pull --rebase origin main && git push && break || sleep 10
+            if git pull --rebase origin main && git push; then break; fi
+            if [ "$i" = "3" ]; then
+              echo "::error::state push failed after 3 attempts - post log is stale, duplicates possible"
+              exit 1
+            fi
+            sleep 10
           done
 
       - name: upload videos

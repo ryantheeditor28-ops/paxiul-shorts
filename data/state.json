@@ -1,18 +1,53 @@
 {
-  "posted": {
-    "the-75-vending-machine": {
-      "date": "2026-11-30",
-      "slug": "the-75-vending-machine",
-      "title": "The $75 Vending Machine",
-      "author": "Specialbrew1987",
-      "permalink": "https://www.reddit.com/user/Specialbrew1987",
-      "duration_s": 147.33,
-      "note": "re-posted 2026-11-30 as the banked fallback (fetch came up empty - Reddit creds were missing); FB+YT duplicates of the 2026-11-29 post",
-      "platforms": {
-        "facebook": {"status": "published", "id": "4922619807956770", "url": "https://www.facebook.com/reel/4922619807956770/"},
-        "instagram": {"status": "failed", "error": "container 17914630812351705: ERROR"},
-        "youtube": {"status": "published", "id": "SlZ9lKGQW5E", "url": "https://www.youtube.com/watch?v=SlZ9lKGQW5E"}
-      }
+ "posted": {
+  "the-75-vending-machine": {
+   "date": "2026-11-30",
+   "slug": "the-75-vending-machine",
+   "title": "The $75 Vending Machine",
+   "author": "Specialbrew1987",
+   "permalink": "https://www.reddit.com/user/Specialbrew1987",
+   "duration_s": 147.33,
+   "note": "re-posted 2026-11-30 as the banked fallback (fetch came up empty - Reddit creds were missing); FB+YT duplicates of the 2026-11-29 post",
+   "platforms": {
+    "facebook": {
+     "status": "published",
+     "id": "4922619807956770",
+     "url": "https://www.facebook.com/reel/4922619807956770/"
+    },
+    "instagram": {
+     "status": "failed",
+     "error": "container 17914630812351705: ERROR"
+    },
+    "youtube": {
+     "status": "published",
+     "id": "SlZ9lKGQW5E",
+     "url": "https://www.youtube.com/watch?v=SlZ9lKGQW5E"
     }
+   }
+  },
+  "qa6a36e058": {
+   "date": "2026-11-30",
+   "slug": "i-told-our-cleaner-to-throw-away-a-2-not-qa6a36e058",
+   "title": "I told our cleaner to throw away a $2 notebook from our vacation rental. She refused. (Part 1)",
+   "author": "PaxiulStorymaker",
+   "note": "first queue film; produced on Actions run 46400183609",
+   "platforms": {
+    "facebook": {
+     "status": "published",
+     "id": "2671155416677976",
+     "url": "https://www.facebook.com/reel/2671155416677976/"
+    },
+    "instagram": {
+     "status": "published",
+     "id": "DgXWXzgBnh-",
+     "url": "https://www.instagram.com/reel/DgXWXzgBnh-/"
+    },
+    "youtube": {
+     "status": "published",
+     "id": "XtUrBZGjzhg",
+     "url": "https://www.youtube.com/watch?v=XtUrBZGjzhg"
+    }
+   }
   }
+ }
 }
