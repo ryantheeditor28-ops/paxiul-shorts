@@ -45,6 +45,7 @@ def bank(path: Path):
     slug = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")[:40] or "story"
     sid = "q" + hashlib.sha1((title + body).encode("utf-8")).hexdigest()[:9]
     dest = QUEUE / f"{slug}-{sid}"
+    dest.mkdir(parents=True, exist_ok=True)
     (dest / "script.md").write_text(
         f'# VOICEOVER SCRIPT — "{title}"\n\n'
         f"Source: banked story (stories/inbox/{path.name}), no Reddit source.\n\n"
