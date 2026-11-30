@@ -153,22 +153,43 @@ def _body():
         log("fetch: picking the next story from reddit ...")
         r = run([sys.executable, "scripts/fetch_reddit.py"], env=env, check=False)
         if r.returncode != 0:
-            fallback = ROOT / "stories" / "fallback"
-            if (fallback / "story_source.json").exists():
-                fb = json.loads((fallback / "story_source.json").read_text(encoding="utf-8"))
-                if fb.get("id") in st["posted"]:
-                    raise SystemExit(
-                        f"fallback story '{fb.get('title')}' was already posted on "
-                        f"{st['posted'][fb['id']]['date']} - refusing to duplicate it. "
-                        f"Fix the Reddit fetch (credentials / subreddit list) and bank a "
-                        f"fresh fallback in stories/fallback/.")
-                log(f"fetch: no fresh story available -> using the banked fallback story")
-                summary("*Reddit fetch came up empty — shipped the banked fallback story.*\n")
+            # 1) stories/queue/<name>/ with script.md + story_source.json (used in order)
+            qdir = ROOT / "stories" / "queue"
+            picked = None
+            for d in (sorted(qdir.iterdir()) if qdir.exists() else []):
+                src_f = d / "story_source.json"
+                if not src_f.exists():
+                    continue
+                try:
+                    src = json.loads(src_f.read_text(encoding="utf-8"))
+                except Exception:
+                    continue
+                if src.get("id") not in st["posted"]:
+                    picked = d
+                    break
+            if picked is not None:
                 import shutil
+                log(f"fetch: no fresh story from Reddit -> using queued story '{picked.name}'")
+                summary("*Reddit fetch came up empty — shipped the next banked queue story.*\n")
                 for f in ("script.md", "story_source.json"):
-                    shutil.copy(fallback / f, WORK / f)
+                    shutil.copy(picked / f, WORK / f)
             else:
-                raise SystemExit(f"fetch failed with no fallback banked (exit {r.returncode})")
+                # 2) single fallback story - never re-posted
+                fallback = ROOT / "stories" / "fallback"
+                if (fallback / "story_source.json").exists():
+                    fb = json.loads((fallback / "story_source.json").read_text(encoding="utf-8"))
+                    if fb.get("id") in st["posted"]:
+                        raise SystemExit(
+                            f"no queue stories left and fallback story '{fb.get('title')}' was "
+                            f"already posted on {st['posted'][fb['id']]['date']} - refusing to "
+                            f"duplicate it. Bank stories in stories/queue/ or fix the Reddit fetch.")
+                    log("fetch: no fresh story available -> using the banked fallback story")
+                    summary("*Reddit fetch came up empty — shipped the banked fallback story.*\n")
+                    import shutil
+                    for f in ("script.md", "story_source.json"):
+                        shutil.copy(fallback / f, WORK / f)
+                else:
+                    raise SystemExit(f"fetch failed with no fallback banked (exit {r.returncode})")
 
     source = json.loads((WORK / "story_source.json").read_text(encoding="utf-8"))
     log(f"story: \"{source['title']}\" by u/{source['author']} (score {source.get('score')})")
