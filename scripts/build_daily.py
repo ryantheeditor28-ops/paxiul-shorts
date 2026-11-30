@@ -1,10 +1,12 @@
 # Daily build orchestrator: fetch a Reddit story -> voice -> captions -> clauses ->
 # director -> music/sfx/mix -> render -> encode -> (post to FB/IG/YT).
 # Runs identically locally and on GitHub Actions. Every step is idempotent-safe:
-#   - the America/New_York slot check (TZ_CHECK=1) skips runs outside the
-#     SLOT_HOURS slots (default 12:00 and 20:00 ET = two posts a day)
+#   - the America/New_York slot check (TZ_CHECK=1) only lets builds START in the
+#     SLOT_HOURS hours (default 09:00 and 17:00 ET) so the ~3h CI render makes
+#     films go LIVE around 12:00 and 20:00 ET = two posts a day
 #   - state.json's per-day guard allows up to MAX_PER_DAY posts (default 2)
-#   - DRY_RUN=1 builds everything but never posts
+#   - DRY_RUN=1 builds everything but never posts; manual force=true dispatches
+#     skip the slot check entirely (TZ_CHECK=0) for on-demand posts
 import datetime
 import json
 import os
@@ -26,7 +28,7 @@ FPS = 30
 DRY_RUN = os.environ.get("DRY_RUN") == "1"
 TZ_CHECK = os.environ.get("TZ_CHECK") == "1"
 SKIP_FETCH = os.environ.get("SKIP_FETCH") == "1"
-SLOT_HOURS = tuple(int(h) for h in os.environ.get("SLOT_HOURS", "12,20").split(",") if h.strip())
+SLOT_HOURS = tuple(int(h) for h in os.environ.get("SLOT_HOURS", "9,17").split(",") if h.strip())
 MAX_PER_DAY = int(os.environ.get("MAX_PER_DAY", "2"))
 TZ_NAME = os.environ.get("TZ_NAME", "America/New_York")
 
@@ -64,8 +66,8 @@ def save_state(st):
 
 
 def slot_ok():
-    """12:00 + 20:00 America/New_York, guarded against GitHub cron drift
-    (runs at 16:00+17:00 and 00:00+01:00 UTC)"""
+    """Builds may start in the SLOT_HOURS hours (09:00 + 17:00 America/New_York
+    by default) so films go live ~12:00 and ~20:00 ET after the ~3h render."""
     if not TZ_CHECK:
         return True
     now = datetime.datetime.now(ZoneInfo(TZ_NAME))

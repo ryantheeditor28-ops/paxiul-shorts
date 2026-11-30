@@ -2,9 +2,10 @@ name: daily story
 
 on:
   schedule:
-    # Two posts a day: 12:00 + 20:00 America/New_York. Each slot has two UTC
-    # crons (DST regimes); the runner's slot check (TZ_CHECK) skips whichever
-    # run lands outside the current 12:00 / 20:00 hour.
+    # Backup trigger only (GitHub's scheduler is unreliable — skipped slots
+    # are the norm). The real trigger is the cron-job.org knock (workflow_dispatch).
+    # Builds START in the 09:00 / 17:00 ET hours (slot check) so films go LIVE
+    # ~12:00 and ~20:00 ET after the ~3h render. MAX_PER_DAY=2 caps the total.
     - cron: "0 16 * * *"
     - cron: "0 17 * * *"
     - cron: "0 0 * * *"
@@ -17,6 +18,10 @@ on:
         default: true
       skip_fetch:
         description: "Skip Reddit, use the banked fallback story"
+        type: boolean
+        default: false
+      force:
+        description: "Post now, ignoring the time windows (still capped at 2/day)"
         type: boolean
         default: false
 
@@ -72,7 +77,9 @@ jobs:
       - name: build + post the daily story
         env:
           DRY_RUN: ${{ (github.event_name == 'workflow_dispatch' && inputs.dry_run) && '1' || '0' }}
-          TZ_CHECK: ${{ (github.event_name == 'schedule') && '1' || '0' }}
+          # slot check applies to scheduled runs AND knock dispatches (cron-job.org
+          # sends no inputs); manual force=true runs skip it for on-demand posts
+          TZ_CHECK: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.force != true)) && '1' || '0' }}
           SKIP_FETCH: ${{ inputs.skip_fetch == true && '1' || '0' }}
           SUBREDDIT: ${{ vars.SUBREDDIT || 'AmazingStories' }}
           REDDIT_CLIENT_ID: ${{ secrets.REDDIT_CLIENT_ID }}

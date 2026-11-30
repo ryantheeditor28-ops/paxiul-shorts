@@ -1,14 +1,14 @@
 # paxiul-shorts
 
-Daily automated short-film pipeline: every day at **12:00 America/New_York** a GitHub
-Actions runner fetches a story from **r/AmazingStories**, narrates it (edge-tts), scores it
+Daily automated short-film pipeline: **twice a day** (~**12:00** and ~**20:00 America/New_York**)
+a GitHub Actions runner fetches a story from **r/AmazingStories**, narrates it (edge-tts), scores it
 (original synthesized music + SFX), renders a fully animated vertical stickman film
 (Three.js + Playwright, 1080x1920 @ 30fps), burns word-pop captions, and posts it to
 **Facebook**, **Instagram** and **YouTube** — with attribution to the original author on
 every platform.
 
 ```
-GitHub Actions (daily cron)
+GitHub Actions (cron-job.org knock, 2x daily + backup cron)
   -> scripts/fetch_reddit.py    picks the next unseen qualifying r/AmazingStories post
   -> scripts/voiceover.py       narration TTS (edge-tts, free)
   -> scripts/captions.py        whisper word timings -> pop captions (.ass) + srt
