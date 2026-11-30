@@ -220,7 +220,7 @@ def _body():
 
     # ---- 4. render every frame (Playwright + SwiftShader on CI)
     log(f"render: {total_f} frames (this is the long step) ...")
-    run(["node", "render.mjs", "frames", f"0-{total_f - 1}", "--story", "gen"], timeout=60 * 240)
+    run(["node", "render.mjs", "frames", f"0-{total_f - 1}", "--story", "gen"], timeout=60 * 300)
 
     # ---- 5. encode: clean master + captioned version
     slug = re.sub(r"[^a-z0-9-]+", "_", source["slug"].lower())

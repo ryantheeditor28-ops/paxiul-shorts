@@ -19,7 +19,8 @@ ROOT = HERE.parent
 INBOX = ROOT / "stories" / "inbox"
 QUEUE = ROOT / "stories" / "queue"
 
-MIN_WORDS, MAX_WORDS = 330, 640  # same window the fetcher uses
+MIN_WORDS, MAX_WORDS = 260, 460  # Shorts-safe window: the planner pads per scene,
+# so ~450 words is the practical ceiling for a <3:00 film
 
 
 def clean(text):
