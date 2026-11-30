@@ -155,7 +155,14 @@ def _body():
         if r.returncode != 0:
             fallback = ROOT / "stories" / "fallback"
             if (fallback / "story_source.json").exists():
-                log("fetch: no fresh story available -> using the banked fallback story")
+                fb = json.loads((fallback / "story_source.json").read_text(encoding="utf-8"))
+                if fb.get("id") in st["posted"]:
+                    raise SystemExit(
+                        f"fallback story '{fb.get('title')}' was already posted on "
+                        f"{st['posted'][fb['id']]['date']} - refusing to duplicate it. "
+                        f"Fix the Reddit fetch (credentials / subreddit list) and bank a "
+                        f"fresh fallback in stories/fallback/.")
+                log(f"fetch: no fresh story available -> using the banked fallback story")
                 summary("*Reddit fetch came up empty — shipped the banked fallback story.*\n")
                 import shutil
                 for f in ("script.md", "story_source.json"):

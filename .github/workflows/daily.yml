@@ -29,6 +29,11 @@ concurrency:
   group: daily-story
   cancel-in-progress: false
 
+# the run commits data/state.json (post log) + staged IG media back to the repo;
+# the repo's default token is read-only, so this must be explicit
+permissions:
+  contents: write
+
 jobs:
   build-and-post:
     runs-on: ubuntu-latest

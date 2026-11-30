@@ -1,16 +1,17 @@
 {
   "posted": {
     "the-75-vending-machine": {
-      "date": "2026-11-29",
+      "date": "2026-11-30",
       "slug": "the-75-vending-machine",
       "title": "The $75 Vending Machine",
       "author": "Specialbrew1987",
       "permalink": "https://www.reddit.com/user/Specialbrew1987",
       "duration_s": 147.33,
+      "note": "re-posted 2026-11-30 as the banked fallback (fetch came up empty - Reddit creds were missing); FB+YT duplicates of the 2026-11-29 post",
       "platforms": {
-        "facebook": {"status": "published", "id": "1849968056320558", "url": "https://www.facebook.com/reel/1849968056320558/"},
-        "instagram": {"status": "published", "id": "18163306249513363", "url": "https://www.instagram.com/reel/DgULuj9pd-W/"},
-        "youtube": {"status": "published", "id": "UI5OX0DlT-8", "url": "https://www.youtube.com/watch?v=UI5OX0DlT-8"}
+        "facebook": {"status": "published", "id": "4922619807956770", "url": "https://www.facebook.com/reel/4922619807956770/"},
+        "instagram": {"status": "failed", "error": "container 17914630812351705: ERROR"},
+        "youtube": {"status": "published", "id": "SlZ9lKGQW5E", "url": "https://www.youtube.com/watch?v=SlZ9lKGQW5E"}
       }
     }
   }
